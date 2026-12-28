@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261228180451">
+<meta name="build" content="20261228183859">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Personnages Nono</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -692,6 +692,15 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .update-btn svg{width:1.15em;height:1.15em;flex:none;color:var(--gold)}
 .update-btn:hover,.update-btn:focus-visible{border-color:var(--sand);outline:none}
 @media (prefers-reduced-motion:reduce){.update-btn{transition:none}}
+
+/* ---- Accès au mode modification ---- */
+.edit-link { margin-top: .4rem; padding: .5rem 1rem; border: 0; background: none; color: inherit; font: inherit; opacity: .7; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.edit-btn { display: none; position: fixed; z-index: 20; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); align-items: center; gap: .5rem; min-height: 44px; padding: .55rem 1rem; border: 1px solid var(--gold); background: var(--stone-2); color: var(--sand); font: 600 .95rem/1.2 var(--body); cursor: pointer; box-shadow: 0 6px 24px rgba(0,0,0,.55); }
+.edit-btn svg { width: 1.15em; height: 1.15em; color: var(--gold); }
+.edit-btn:focus-visible, .edit-link:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.cle-ici:not(.en-edition) .edit-btn { display: flex; }
+.en-edition footer { display: none; }
+.cle-ici .update-btn { bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px)); }
 </style>
 </head>
 <body>
@@ -2412,9 +2421,8 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
 <script>
 (() => {
-  const all = [...document.querySelectorAll('.gallery a')];
   const box = document.getElementById('lightbox');
-  if (!all.length || !box || !box.showModal) return;
+  if (!box || !box.showModal) return;
   const img = box.querySelector('img');
   let links = [], i = 0;
   const show = n => {
@@ -2422,12 +2430,14 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
     img.src = links[i].href;
     img.alt = links[i].querySelector('img')?.alt || '';
   };
-  all.forEach(a => a.addEventListener('click', e => {
+  document.addEventListener('click', e => {
+    const a = e.target.closest('.gallery a');
+    if (!a) return;
     e.preventDefault();
     links = [...a.closest('.gallery').querySelectorAll('a')];
     box.querySelectorAll('.lb-nav').forEach(b => b.hidden = links.length < 2);
     show(links.indexOf(a)); box.showModal();
-  }));
+  });
   box.querySelector('.lb-close').onclick = () => box.close();
   box.querySelector('.lb-prev').onclick = () => show(i - 1);
   box.querySelector('.lb-next').onclick = () => show(i + 1);
@@ -2462,6 +2472,7 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
     const bar = document.querySelector('.cast ul');
     if (cur && bar) bar.scrollTo({ left: cur.parentElement.offsetLeft - (bar.clientWidth - cur.parentElement.offsetWidth) / 2 });
     if (scroll) window.scrollTo(0, 0);
+    document.dispatchEvent(new CustomEvent('fiche', { detail: id }));
   };
   document.querySelectorAll('.cast a').forEach(a => a.addEventListener('click', e => {
     e.preventDefault();
@@ -2476,15 +2487,16 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
 <script>
 // Âge calculé automatiquement à partir de la date de naissance (date réelle)
-(() => {
+window.calculerAges = racine => {
   const now = new Date();
-  document.querySelectorAll('.age[data-born]').forEach(el => {
+  racine.querySelectorAll('.age[data-born]').forEach(el => {
     const [y, m, d] = el.dataset.born.split('-').map(Number);
     let age = now.getFullYear() - y;
     if (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) age--;
     el.textContent = age;
   });
-})();
+};
+window.calculerAges(document);
 </script>
 
 <script>
@@ -2492,6 +2504,7 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 // sinon « À définir ». À brancher sur l'application (Firebase) plus tard :
 // il suffira d'appeler showMood('eoor', { mood, activities, updatedAt }).
 window.showMood = (char, data) => {
+  (window.humeurs ||= {})[char] = data;   // gardée pour réafficher la fiche après une modification
   const box = document.querySelector('.today[data-mood="' + char + '"]');
   if (!box) return;
   const moodEl = box.querySelector('.today-mood');
@@ -2540,7 +2553,7 @@ window.showMood = (char, data) => {
 
 <script>
 // Carrousels de la galerie : défilement en boucle
-document.querySelectorAll('.carousel').forEach(car => {
+window.brancherCarrousels = racine => racine.querySelectorAll('.carousel').forEach(car => {
   const track = car.querySelector('.gallery');
   const ctrl = car.querySelector('.car-ctrl');
   const prev = car.querySelector('.car-prev');
@@ -2566,6 +2579,9 @@ document.querySelectorAll('.carousel').forEach(car => {
   if ('ResizeObserver' in window) new ResizeObserver(update).observe(track);
   update();
 });
+window.brancherCarrousels(document);
+// Fiche remplacée après une modification (modifier.js) : âge, humeur et carrousel à rebrancher.
+window.brancherFiche = f => { window.calculerAges(f); window.brancherCarrousels(f); window.showMood(f.dataset.char, (window.humeurs || {})[f.dataset.char]); };
 </script>
 
 <button type="button" class="update-btn" id="updateBtn" aria-live="polite">
@@ -2578,14 +2594,14 @@ document.querySelectorAll('.carousel').forEach(car => {
 (function(){
   var btn=document.getElementById('updateBtn');
   if(!/github\.io$/.test(location.hostname)) return;   // inactif dans l'aperçu Claude
-  var m=document.querySelector('meta[name="build"]'), mine=m?m.content:null, last=0, busy=false;
+  var m=document.querySelector('meta[name="build"]'), last=0, busy=false;
   function ver(t){var r=/<meta name="build" content="([^"]+)"/.exec(t);return r?r[1]:null}
   function check(){
     var now=Date.now(); if(busy||now-last<60000) return; last=now; busy=true;
     fetch(location.pathname+'?v='+now,{cache:'no-store'})
       .then(function(r){return r.ok?r.text():null})
       .then(function(t){
-        var v=t&&ver(t); if(v&&mine&&v!==mine) btn.classList.add('show');
+        var v=t&&ver(t), mine=m&&m.content; if(v&&mine&&v>mine) btn.classList.add('show');
       }).catch(function(){}).then(function(){busy=false});
   }
   btn.addEventListener('click',function(){location.reload()});
@@ -2596,6 +2612,33 @@ document.querySelectorAll('.carousel').forEach(car => {
 })();
 </script>
 
-<footer>Fiche de personnage · Final Fantasy XIV</footer>
+<button type="button" class="edit-btn" data-modifier>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16.500 4 20 7.500 8.500 19Z"/><path d="M14 6.500 17.500 10"/></svg>
+  <span>Modifier</span>
+</button>
+<script>
+/* Mode modification (modifier.js, chargé seulement à l'appui). Le bouton flottant n'apparaît que sur les appareils
+   connectés par Nono ; ailleurs, seul le petit lien du pied de page y mène, et il ne sert à rien sans la clé. */
+(() => {
+  try { document.documentElement.classList.toggle('cle-ici', !!localStorage.getItem('fiches-rp-cle')); } catch (_) {}
+  let pret;
+  const charger = () => pret ||= new Promise((ok, ko) => {
+    const v = '?v=' + document.querySelector('meta[name="build"]').content;
+    const css = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'modifier.css' + v });
+    const js = Object.assign(document.createElement('script'), { src: 'modifier.js' + v });
+    let n = 2; const un = () => { if (!--n) ok(); };
+    css.onload = js.onload = un; css.onerror = js.onerror = () => { pret = null; css.remove(); js.remove(); ko(); };
+    document.head.append(css, js);
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-modifier]'); if (!b) return;
+    b.disabled = true;
+    charger().then(() => window.editerFiche(document.querySelector('.fiche:not([hidden])').dataset.char))
+      .catch(() => {}).then(() => { b.disabled = false; });
+  });
+})();
+</script>
+
+<footer>Fiche de personnage · Final Fantasy XIV<br><button type="button" class="edit-link" data-modifier>Modifier</button></footer>
 </body>
 </html>
