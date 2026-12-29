@@ -60,6 +60,9 @@ const CLE = 'github_pat_' + 'essai0'.repeat(6), SITE = 'http://localhost:8766/';
     return out; }, { src: src0, lire });
   ok(rt.n === 9 && !rt.bad.length, 'chaque rubrique relue après réécriture est identique ' + rt.bad.join('\n')); ok(!rt.inconnues.length, 'toutes les icônes sont reconnues ' + rt.inconnues); console.log('      réécrites autrement :', rt.bytes.join(', ') || 'aucune');
   ok(lire && !rt.iloh.length, 'Iloh Khurdan lit la même chose avant et après ' + rt.iloh.join('\n'));
+  const ics = await p.evaluate(({ src, lire }) => { const E = EDITEUR, ks = E.ICONS.flatMap(g => g[1].map(x => x[0])), s = E.apply(src, 'tamachag', { passions: ks.map(ic => ({ n: ic, ic })) });
+    const lu = new Function(lire + '; return fpReadRP;')()(s, 'tamachag').passions; return ks.filter((k, i) => lu[i]?.ic !== k); }, { src: src0, lire });
+  ok(!ics.length, 'chaque icône proposée ici est reconnue par Iloh Khurdan ' + ics);
 
   console.log('Saisie (Tamachag)'); await deplie(); ok(await large(), 'formulaire : pas de débordement'); await shot('2-formulaire', true); await p.evaluate(() => scrollTo(0, 0)); await shot('2-haut');
   const avant = await p.evaluate(() => scrollY); const petits = await p.evaluate(() => [...document.querySelectorAll('#editeur button, #editeur input[type=text], #editeur select')].filter(x => x.offsetHeight && x.offsetHeight < 43).map(x => x.outerHTML.slice(0, 80)));
