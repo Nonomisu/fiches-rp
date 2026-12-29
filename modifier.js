@@ -124,7 +124,7 @@ const rowOf = (L, e, raw) => { const st = e.querySelector('strong, dt'), svg = e
     if (L.ic) o.ic = e.querySelector('.heart') ? 'coeur' : e.querySelector('.die') ? 'de' : svg ? SIGS[sig(svg)] || 'autrement' : ''; }
   o._raw = raw; o._o = JSON.stringify(pub(o)); return o; };
 const pub = r => Object.fromEntries(Object.keys(r).filter(k => k[0] !== '_').sort().map(k => [k, r[k]]));   // sans les repères internes
-const ageDe = (y, m, d) => { const n = new Date(); return n.getFullYear() - y - (n.getMonth() + 1 < m || n.getMonth() + 1 === m && n.getDate() < d ? 1 : 0); };
+const ageDe = (y, m, d) => { const n = new Date(); return n.getFullYear() - y - (n.getMonth() + 1 < m || n.getMonth() + 1 === m && n.getDate() < Math.min(d || 1, new Date(n.getFullYear(), m, 0).getDate()) ? 1 : 0); };
 
 const read = (c, k) => { const s = span(c, k); if (!s) return undefined; const raw = c.slice(...s), F = frag(raw), e = F.firstElementChild;
   if (LISTS[k]) { const re = LISTS[k].kind === 'stat' || LISTS[k].kind === 'inv' ? /<div class="stat">[\s\S]*?<\/div>|<li>[\s\S]*?<\/li>/g : /<li>[\s\S]*?<\/li>/g;
@@ -132,7 +132,7 @@ const read = (c, k) => { const s = span(c, k); if (!s) return undefined; const r
   if (k === 'epithet') return e.classList.contains('todo') ? '' : text(e).replace(/^«\s*|\s*»$/g, '');
   if (k === 'music') return e.getAttribute('href') || '';
   if (k === 'apparence' || k === 'caractere') return [...F.children].filter(x => !x.classList.contains('todo')).map(x => text(x, '\n')).filter(Boolean).join('\n\n');
-  if (k === 'naissance') { const b = /^(\d+)-(\d+)-(\d+)$/.exec(e.querySelector('.age')?.dataset.born || ''); if (b) return { j: String(+b[3]), m: String(+b[2]), a: String(ageDe(+b[1], +b[2], +b[3])) };
+  if (k === 'naissance') { const b = /^(\d+)-(\d+)-(\d*)$/.exec(e.querySelector('.age')?.dataset.born || ''); if (b) return { j: +b[3] ? String(+b[3]) : '', m: String(+b[2]), a: String(ageDe(+b[1], +b[2], +b[3])) };
     const t = text(e.querySelector('small')), l = /(\d+)(?:er|re|e) lune (astrale|ombrale)/.exec(t), j = /(\d+)(?:er|e) soleil/.exec(t); return { j: j ? j[1] : '', m: l ? String(l[1] * 2 - (l[2] === 'astrale' ? 1 : 0)) : '', a: sansPetit(e).replace(/^(\d+) ans?$/, '$1') }; }
   if (k === 'race' || k === 'origine' || k === 'metier') return e.classList.contains('todo') ? '' : text(e, '\n');
   if (k === 'portrait') return e.querySelector('img')?.getAttribute('src') || '';
@@ -168,10 +168,10 @@ const write = (c, k, v, nom) => { const s = span(c, k); if (!s) throw new Error(
     epithet: () => { const t = str(v).trim().replace(/^[«"“]\s*|\s*[»"”]$/g, ''); return t ? `<p class="epithet">« ${esc(t).replace(/\s*\n\s*/g, '<br>')} »</p>` : `<p class="epithet todo">Une phrase d'accroche ou une citation ${de} viendra ici.</p>`; },
     music: () => { const u = url(v); return u ? `<a class="music-link" href="${esc(u.href)}" target="_blank" rel="noopener">Écouter${/(^|\.)(youtube\.com|youtu\.be)$/.test(u.hostname) ? ' sur YouTube' : ''}</a>` : '<span class="music-link todo">Lien à venir</span>'; },
     race: () => dd(v), origine: () => dd(v), metier: () => dd(v, true),
-    naissance: () => { const j = +v.j || 0, m = +v.m || 0, a = str(v.a).trim(), n = /^\d{1,4}$/.test(a) ? +a : null; if (!a && !m) return '<dd class="todo">À compléter</dd>';
+    naissance: () => { const j = +v.j || 0, m = +v.m || 0, a = str(v.a).trim(), n = /^\d{1,4}(\s*ans?)?$/i.test(a) ? parseInt(a, 10) : null; if (!a && !m) return '<dd class="todo">À compléter</dd>';
       const ne = /\bNée\b/.test(old) ? 'Née' : 'Né', p = m && /\(Lune /.test(old) ? ` (Lune ${LUNES[m - 1]})` : '', ans = n === null ? esc(a) : `${n} an${n > 1 ? 's' : ''}`;
-      const y = n !== null && n < 1900 && j && m ? new Date().getFullYear() - n - (ageDe(new Date().getFullYear() - n, m, j) < n ? 1 : 0) : null, pad = (x, l = 2) => String(x).padStart(l, '0');
-      const age = y !== null ? `<span class="age" data-born="${pad(y, 4)}-${pad(m)}-${pad(j)}">${n}</span> an${n > 1 ? 's' : ''}` : ans || '<span class="todo">À compléter</span>';
+      const y = n !== null && n < 1900 && m ? new Date().getFullYear() - n - (ageDe(new Date().getFullYear() - n, m, j) < n ? 1 : 0) : null, pad = (x, l = 2) => String(x).padStart(l, '0');
+      const age = y !== null ? `<span class="age" data-born="${pad(y, 4)}-${pad(m)}-${j ? pad(j) : ''}">${n}</span> an${n > 1 ? 's' : ''}` : ans || '<span class="todo">À compléter</span>';
       return `<dd>${age}${m ? `<small>${ne} ${j ? `le ${j}<sup>${j === 1 ? 'er' : 'e'}</sup> soleil de` : 'pendant'} la ${lune(m)}${p}</small>` : ''}</dd>`; },
     apparence: () => paras(v) || '<p class="todo">À compléter.</p>', caractere: () => paras(v) || '<p class="todo">À compléter.</p>',
     portrait: () => v ? `<figure class="portrait bare">\n        <img src="${esc(v)}" alt="Portrait ${esc(de)}">\n      </figure>`
@@ -274,7 +274,7 @@ const dessiner = () => { const n = F.naissance;
   ${part('id', 'Identité', `<div class="ed-f"><span>Portrait</span><div class="ed-portrait">${F.portrait ? image(F.portrait, 'Portrait') : ''}<label class="ed-plus">${F.portrait ? 'Changer' : 'Choisir une image'}<input type="file" accept="image/*" id="ed-portrait"></label>${F.portrait ? '<button type="button" class="ed-plus" data-ed-sansportrait>Retirer</button>' : ''}</div></div>
     <div class="ed-duo">${sous('credit', 'n', "Crédit de l'image", F.credit.n, 'Facultatif')}${sous('credit', 'u', 'Lien du crédit', F.credit.u, 'https://…', 'inputmode="url" autocapitalize="off"')}</div>${champ('race', 'Race', 'Ex. : Xaela')}
     <div class="ed-trio">${sous('naissance', 'j', 'Jour', n.j, '1 à 31', 'inputmode="numeric" maxlength="2"')}<label class="ed-f"><span>Mois de naissance</span><select data-ed-o="naissance" data-ed-c="m"><option value="">Inconnu</option>${MOIS.map((m, i) => `<option value="${i + 1}"${+n.m === i + 1 ? ' selected' : ''}>${m} · ${Math.ceil((i + 1) / 2)}${i < 2 ? 're' : 'e'} lune ${i % 2 ? 'ombrale' : 'astrale'}</option>`).join('')}</select></label>${sous('naissance', 'a', 'Âge', n.a, 'Ex. : 36')}</div>
-    <p class="ed-note">Avec le jour, le mois et un âge en chiffres, l'âge avance tout seul à chaque anniversaire. Âge incertain : écris par exemple « Environ 55 ans ».</p>
+    <p class="ed-note">Avec un mois de naissance et un âge en chiffres, l'âge avance tout seul à chaque anniversaire. Âge incertain : écris par exemple « Environ 55 ans ».</p>
     ${champ('origine', 'Origine')}${zone('metier', 'Métier ou fonction (une par ligne)', 3)}`)}
   ${part('app', 'Apparence et caractère', zone('apparence', 'Apparence', 7) + zone('caractere', 'Caractère', 7) + '<p class="ed-note">Laisse une ligne vide pour commencer un nouveau paragraphe.</p>')}
   ${part('act', 'Activités', ['passions', 'lieux', 'rumeurs'].map(liste).join(''))}${part('gout', 'Goûts', ['aime', 'aimepas'].map(liste).join(''))}
