@@ -306,7 +306,7 @@ const rowHtml = (k, r) => { const L = LISTS[k]; if (r._raw && r._o === JSON.stri
   if (L.kind === 'rumeur') return `<li>${d}</li>`;
   if (L.kind === 'tag') { const n = str(r.n).trim().replace(/\.$/, ''); return `<li><span class="tag ${k === 'bonus' ? 'plus' : 'minus'}-tag">${k === 'malus' ? REGLE.texte(REGLE.valeur(k, r)) : esc(moins(r.v))}</span><span>${i}${n ? `<b class="mod-name">${esc(n)}.</b> ` : ''}${d}</span></li>`; }
   if (L.kind === 'inv') return `<div class="stat"><dt>${esc(str(r.n).trim())}</dt><dd>× ${esc(str(r.v).trim().replace(/^[×x]\s*/i, '') || '1')}</dd></div>`;
-  if (L.kind === 'stat') return `<div class="stat"><dt>${i}${esc(str(r.n).trim())}${d ? `<small>${d}</small>` : ''}</dt><dd>${REGLE.texte(REGLE.valeur(k, r)) || '—'}</dd></div>`;
+  if (L.kind === 'stat') return `<div class="stat"><dt>${i}${esc(str(r.n).trim())}${d ? `<small${k === 'resist' ? ' class="niv"' : ''}>${d}</small>` : ''}</dt><dd>${REGLE.texte(REGLE.valeur(k, r)) || '—'}</dd></div>`;
   return `<li><strong>${i ? i + ' ' : ''}${nomHtml(r)}</strong>${d ? `<small>${d}</small>` : ''}</li>`; };
 const paras = v => str(v).trim().split(/\n\s*\n/).filter(x => x.trim()).map(p => `<p>${esc(p.trim()).replace(/\s*\n\s*/g, '<br>')}</p>`).join('\n    ');
 const lune = m => `${Math.ceil(m / 2)}<sup>${m < 3 ? 're' : 'e'}</sup> lune ${m % 2 ? 'astrale' : 'ombrale'}`;

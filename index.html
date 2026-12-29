@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261229214943">
+<meta name="build" content="20261229215323">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Personnages Nono</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -486,6 +486,7 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .stat dd small { display: inline; margin-left: .45rem; font: 400 .8rem/1 var(--body); color: var(--sand-dim); letter-spacing: 0; }
 .stats.rows dt { font: 500 1rem/1.3 var(--body); letter-spacing: 0; text-transform: none; min-width: 0; }
 .stats.rows dt small { display: block; margin-top: .15rem; font: 400 .72rem/1.2 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--sand-dim); }
+.stats.rows dt small.niv { display: inline; margin: 0 0 0 .4rem; font: 700 1.05rem/1 var(--display); letter-spacing: .06em; color: var(--gold); white-space: nowrap; }
 .stats.rows .stat { align-items: center; }
 .stats.rows .stat::before { transform: none; }
 .stat dd.rank { font: 500 .8rem/1.2 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
@@ -891,7 +892,7 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
     <div class="sheet-block">
       <h3>Résistances</h3>
       <dl class="stats rows">
-        <div class="stat"><dt>Mental d'acier<small>(++)</small></dt><dd>+300</dd></div>
+        <div class="stat"><dt>Mental d'acier<small class="niv">(++)</small></dt><dd>+300</dd></div>
       </dl>
     </div>
 
@@ -1494,7 +1495,7 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
     <div class="sheet-block">
       <h3>Résistances</h3>
       <dl class="stats rows">
-        <div class="stat"><dt>Physique<small>(++)</small></dt><dd>+300</dd></div>
+        <div class="stat"><dt>Physique<small class="niv">(++)</small></dt><dd>+300</dd></div>
       </dl>
     </div>
 
@@ -1710,7 +1711,7 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
     <div class="sheet-block">
       <h3>Résistances</h3>
       <dl class="stats rows">
-        <div class="stat"><dt>Survie<small>(+)</small></dt><dd>+100</dd></div>
+        <div class="stat"><dt>Survie<small class="niv">(+)</small></dt><dd>+100</dd></div>
       </dl>
     </div>
 
