@@ -54,7 +54,7 @@ const CLE = 'github_pat_' + 'essai0'.repeat(6), SITE = 'http://localhost:8766/';
       const same = E.apply(src, id, a), force = E.apply(src, id, JSON.parse(js(a)));   // force : toutes les lignes regénérées
       const strip = x => x.replace(/\s+/g, '');
       for (const [k, v] of Object.entries(E.readAll(force.slice(...E.ficheSpan(force, id))))) if (js(v) !== js(a[k])) out.bad.push(id + ':' + k + ' ' + js(a[k]).slice(0, 200) + ' → ' + js(v).slice(0, 200));
-      const c2 = same.slice(...E.ficheSpan(same, id)); for (const k of E.KEYS) { const x = strip(c.slice(...E.span(c, k))), y = strip(c2.slice(...E.span(c2, k))); if (x !== y) out.bytes.push(id + ':' + k); }
+      const c2 = same.slice(...E.ficheSpan(same, id)); for (const k of E.KEYS.filter(k => E.span(c, k))) { const x = strip(c.slice(...E.span(c, k))), y = strip(c2.slice(...E.span(c2, k))); if (x !== y) out.bytes.push(id + ':' + k); }
       const o = E.ficheSpan(src, id), o2 = E.ficheSpan(force, id); if (src.slice(0, o[0]) !== force.slice(0, o2[0]) || src.slice(o[1]) !== force.slice(o2[1])) out.bad.push(id + ' : une autre fiche a bougé');
       if (R && js(R(src, id)) !== js(R(force, id))) out.iloh.push(id, js(R(src, id)).slice(0, 3000), js(R(force, id)).slice(0, 3000)); }
     return out; }, { src: src0, lire });
@@ -64,6 +64,13 @@ const CLE = 'github_pat_' + 'essai0'.repeat(6), SITE = 'http://localhost:8766/';
     const lu = new Function(lire + '; return fpReadRP;')()(s, 'tamachag').passions; return ks.filter((k, i) => lu[i]?.ic !== k); }, { src: src0, lire });
   ok(!ics.length, 'chaque icône proposée ici est reconnue par Iloh Khurdan ' + ics);
 
+  const ti = await p.evaluate(({ src, lire }) => { const E = EDITEUR, ids = [...document.querySelectorAll('.fiche')].map(f => f.dataset.char), avec = ids.filter(i => E.readAll(src.slice(...E.ficheSpan(src, i))).titres), T = [{ n: 'Gardien <b>du</b> feu', d: 'Reçu au Naadam.\nDeux fois.', ic: 'honneur' }, { n: 'Voix', d: '', ic: '' }];
+    const s = E.apply(src, 'davaajav', { titres: T }), c = s.slice(...E.ficheSpan(s, 'davaajav')), D = new DOMParser().parseFromString(c, 'text/html'), t = D.querySelector('#d-titres');
+    return { avec: avec.join(), lu: E.readAll(c).titres.map(r => [r.n, r.d, r.ic]), iloh: new Function(lire + '; return fpReadRP;')()(s, 'davaajav').titres, place: t.nextElementSibling.id, b: t.querySelectorAll('li b').length }; }, { src: src0, lire });
+  ok(ti.avec === 'tamachag,khokkutsai,ankhbayar,tengis,davaajav' && ti.place === 'd-fiche', '« Titres » sur les cinq fiches reliées à Iloh Khurdan seulement, au-dessus de « Fiche de jeu » : ' + ti.avec);
+  ok(JSON.stringify(ti.lu) === JSON.stringify([['Gardien <b>du</b> feu', 'Reçu au Naadam.\nDeux fois.', 'honneur'], ['Voix', '', '']]) && !ti.b, 'titres relus après écriture, texte protégé');
+  ok(JSON.stringify(ti.iloh) === JSON.stringify([{ ic: 'honneur', n: 'Gardien <b>du</b> feu', d: 'Reçu au Naadam.\nDeux fois.' }, { n: 'Voix' }]), 'titres repris par Iloh Khurdan ' + JSON.stringify(ti.iloh));
+
   console.log('Saisie (Tamachag)'); await deplie(); ok(await large(), 'formulaire : pas de débordement'); await shot('2-formulaire', true); await p.evaluate(() => scrollTo(0, 0)); await shot('2-haut');
   const avant = await p.evaluate(() => scrollY); const petits = await p.evaluate(() => [...document.querySelectorAll('#editeur button, #editeur input[type=text], #editeur select')].filter(x => x.offsetHeight && x.offsetHeight < 43).map(x => x.outerHTML.slice(0, 80)));
   ok(!petits.length, 'touches assez grandes pour le doigt ' + petits);
@@ -71,6 +78,7 @@ const CLE = 'github_pat_' + 'essai0'.repeat(6), SITE = 'http://localhost:8766/';
   await p.click('[data-ed-plus="aime"]'); await p.fill(val('aime', 0, 'n'), 'Les matins de brume');
   for (const [k, fam, ic] of [['aime', 'Qualités', 'joie'], ['aimepas', 'Défauts', 'colere']]) { if (k === 'aimepas') { await p.click('[data-ed-plus="aimepas"]'); await p.fill(val(k, 0, 'n'), 'Attendre'); }
     await p.click(`[data-ed-ic="${k}"]`); const t = await p.textContent('#ed-icones h3'); await p.click(`[data-ed-pose="${ic}"]`); ok(t === fam && await p.locator(`[data-ed-ic="${k}"] svg`).count() === 1, `goûts (${k}) : icône au choix`); }
+  await p.click('[data-ed-plus="titres"]'); await p.fill(val('titres', 0, 'n'), 'Père de la tribu'); await p.fill(val('titres', 0, 'd'), 'Première ligne.\nSeconde ligne.');
   await p.click('[data-ed-plus="froid"]'); await p.fill(val('froid', 0, 'n'), 'Un marchand †'); await p.fill(val('froid', 0, 'd'), 'Dispute');
   await p.click('[data-ed-ic="froid"]'); await p.waitForSelector('#ed-icones[open]'); ok((await p.textContent('#ed-icones h3')) === 'Liens' && await p.evaluate(() => { const r = document.querySelector('#ed-icones').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }), 'fenêtre des icônes : rien ne dépasse'); await shot('3-icones');
   await p.locator('[data-ed-ic="froid"]').evaluate(e => e.scrollIntoView({ block: 'center' })); const y0 = await p.evaluate(() => scrollY); await p.click('[data-ed-pose="brise"]'); ok(Math.abs(await p.evaluate(() => scrollY) - y0) < 3, 'pas de saut de page');
@@ -93,6 +101,8 @@ const CLE = 'github_pat_' + 'essai0'.repeat(6), SITE = 'http://localhost:8766/';
   const v = await p.evaluate(() => { const f = document.querySelector('.fiche[data-char="tamachag"]'); return { age: f.querySelector('.age').textContent, mood: f.querySelector('.today-mood').textContent, vis: !f.hidden, blob: !![...f.querySelectorAll('.gallery img')].find(i => i.src.startsWith('data:')), dead: !!f.querySelector('.dead') }; });
   ok(v.age === '40' && /Serein/.test(v.mood) && v.vis && v.blob && v.dead, 'fiche affichée à jour aussitôt ' + JSON.stringify(v)); ok(await large(), 'fiche : pas de débordement'); await p.click('.fiche:not([hidden]) .gallery a'); ok(await p.isVisible('#lightbox'), 'agrandissement des images'); await p.click('.lb-close'); await shot('5-publie', true);
   if (lire) { const R = await p.evaluate(({ s, lire }) => new Function(lire + '; return fpReadRP;')()(s, 'tamachag'), { s: s1, lire }); ok(R.aime[0].n === 'Les matins de brume' && R.aime[0].ic === 'joie' && R.aimepas[0].ic === 'colere' && R.froid[0].ic === 'brise' && R.inv.at(-1).q === '3' && R.apparence.includes('\n\nSecond') && R.compagnons[0].n === 'Ayanga' && !R.gallery.some(g => g.u === img || g.u.includes('-2.')), 'reprise dans Iloh : nouveaux textes et icônes, sans les images de couple'); }
+
+  await p.evaluate(() => { document.querySelector('#t-titres').open = true; }); ok(await p.isVisible('#t-titres li') && (await p.textContent('#t-titres li')).includes('Père de la tribu') && s1.includes('<small>Première ligne.<br>Seconde ligne.</small>') && await large(), 'titre publié, rubrique dépliable'); await p.evaluate(() => document.querySelector('#t-titres').scrollIntoView({ block: 'center' })); await shot('5-titres');
 
   console.log("Âge : avance d'un an à chaque anniversaire");
   const dates = []; for (const [n, v] of [['complète', { j: '16', m: '11', a: '35' }], ['« 35 ans »', { j: '16', m: '11', a: '35 ans' }], ['sans jour', { j: '', m: '11', a: '35' }], ['29 février', { j: '29', m: '2', a: '35' }], ['âge incertain', { j: '16', m: '11', a: 'Environ 35 ans' }]]) {
