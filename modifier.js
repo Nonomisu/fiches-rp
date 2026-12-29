@@ -242,7 +242,7 @@ const etat = () => { const n = Object.keys(changes()).length, p = $('[data-ed-pu
 const desarmer = () => { arme = ''; const b = $('[data-ed-annuler]', box); if (b) { b.textContent = 'Tout annuler'; b.hidden = !F || !Object.keys(changes()).length; } };
 const touche = () => { etat(); clearTimeout(timer); timer = setTimeout(garder, 400); };
 
-const connecter = (msg = '') => { const lien = 'https://github.com/settings/personal-access-tokens/new?name=' + encodeURIComponent('Fiches RP') + '&description=' + encodeURIComponent('Modifier mes fiches depuis le site') + '&target_name=Nonomisu&expires_in=366&contents=write';
+const connecter = (msg = '') => { const lien = 'https://github.com/settings/personal-access-tokens/new?name=' + encodeURIComponent('Fiches RP') + '&description=' + encodeURIComponent('Modifier mes fiches depuis le site') + '&target_name=Nonomisu&expires_in=365&contents=write';
   box.className = 'ed'; box.innerHTML = `<h1>Modifier mes fiches</h1><p>Réservé à Nono. À faire une seule fois par appareil : GitHub te donne une clé, qui permet à cet appareil d'enregistrer sur le site.</p>
     <ol class="ed-pas"><li><a href="${esc(lien)}" target="_blank" rel="noopener">Ouvre la page de création de la clé</a> et connecte-toi à GitHub. Le nom, la durée d'un an et l'autorisation « Contents » sont déjà remplis.</li>
     <li>Dans « Repository access », choisis « Only select repositories », puis « fiches-rp ».</li><li>Appuie sur « Generate token » en bas, puis copie la clé affichée. Elle commence par « github_pat_ ».</li><li>Colle-la ici :</li></ol>
