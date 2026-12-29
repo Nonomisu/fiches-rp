@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261229011151">
+<meta name="build" content="20261229011254">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Personnages Nono</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -2492,7 +2492,9 @@ window.calculerAges = racine => {
   racine.querySelectorAll('.age[data-born]').forEach(el => {
     const [y, m, d] = el.dataset.born.split('-').map(Number);
     let age = now.getFullYear() - y;
-    if (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) age--;
+    // Jour inconnu : le 1er du mois ; né un 29 février : le 28 les années non bissextiles.
+    const fete = Math.min(d || 1, new Date(now.getFullYear(), m, 0).getDate());
+    if (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < fete)) age--;
     el.textContent = age;
   });
 };
