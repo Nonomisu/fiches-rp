@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261229215323">
+<meta name="build" content="20261229221032">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Personnages Nono</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -488,6 +488,7 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .stats.rows dt small { display: block; margin-top: .15rem; font: 400 .72rem/1.2 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--sand-dim); }
 .stats.rows dt small.niv { display: inline; margin: 0 0 0 .4rem; font: 700 1.05rem/1 var(--display); letter-spacing: .06em; color: var(--gold); white-space: nowrap; }
 .stats.rows .stat { align-items: center; }
+.stats.rows dd { flex: none; }
 .stats.rows .stat::before { transform: none; }
 .stat dd.rank { font: 500 .8rem/1.2 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
 .mods ul.tagged { list-style: none; padding-left: 0; gap: .8rem; }
@@ -2073,52 +2074,72 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
     <div class="sheet-body">
 
     <ul class="vitals">
-      <li><span>PV</span><b class="todo">—</b></li>
+      <li><span>PV</span><b>8</b></li>
       <li><span>Points de destin</span><b class="todo">—</b></li>
-      <li><span>Équipement</span><b class="todo">—</b></li>
+      <li><span>Équipement</span><b>Intermédiaire</b></li>
     </ul>
 
     <div class="sheet-block">
       <h3>Aptitudes</h3>
       <dl class="stats">
-        <div class="stat"><dt><i class="sw" style="--c:#4f7fe0"></i>Constitution</dt><dd class="todo">—</dd></div>
-        <div class="stat"><dt><i class="sw" style="--c:#e0794f"></i>Force</dt><dd class="todo">—</dd></div>
-        <div class="stat"><dt><i class="sw" style="--c:#9bc46a"></i>Dextérité</dt><dd class="todo">—</dd></div>
-        <div class="stat"><dt><i class="sw" style="--c:#e3a24f"></i>Agilité</dt><dd class="todo">—</dd></div>
-        <div class="stat"><dt><i class="sw" style="--c:#a08ee6"></i>Intelligence</dt><dd class="todo">—</dd></div>
-        <div class="stat"><dt><i class="sw" style="--c:#8cc8d0"></i>Magie</dt><dd class="todo">—</dd></div>
-        <div class="stat"><dt><i class="sw" style="--c:#d98aab"></i>Charisme</dt><dd class="todo">—</dd></div>
+        <div class="stat"><dt><i class="sw" style="--c:#4f7fe0"></i>Constitution</dt><dd>+100<small>2 pts</small></dd></div>
+        <div class="stat"><dt><i class="sw" style="--c:#e0794f"></i>Force</dt><dd>+300<small>3 + 3 pts</small></dd></div>
+        <div class="stat"><dt><i class="sw" style="--c:#9bc46a"></i>Dextérité</dt><dd>0<small>0 pt</small></dd></div>
+        <div class="stat"><dt><i class="sw" style="--c:#e3a24f"></i>Agilité</dt><dd>+200<small>2 + 2 pts</small></dd></div>
+        <div class="stat"><dt><i class="sw" style="--c:#a08ee6"></i>Intelligence</dt><dd>0<small>0 pt</small></dd></div>
+        <div class="stat"><dt><i class="sw" style="--c:#8cc8d0"></i>Magie</dt><dd>0<small>0 pt</small></dd></div>
+        <div class="stat"><dt><i class="sw" style="--c:#d98aab"></i>Charisme</dt><dd>+150<small>3 pts</small></dd></div>
       </dl>
     </div>
 
     <div class="sheet-block">
       <h3>Compétences</h3>
-      <ul class="people"><li class="todo">À compléter</li></ul>
+      <dl class="stats rows">
+        <div class="stat"><dt><svg class="wicon" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.3" r="2.4" fill="currentColor"/><path d="M8.8 8.2h6.4l-.6 8.4H9.4Z" fill="currentColor"/><path d="M9.4 8.8C7.6 10.6 6.5 13.2 5.6 15.9M14.6 8.8c1.8 1.8 2.9 4.4 3.8 7.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2.2 17.4c3.6-2.6 7.7-2.3 11.6.6-4 1.9-8 1.8-11.6-.6Z" fill="currentColor"/><path d="M21.8 17.4c-3.6-2.6-7.7-2.3-11.6.6 4 1.9 8 1.8 11.6-.6Z" fill="currentColor" style="stroke:var(--stone-2,#261a17);stroke-width:.9"/><circle cx="5.5" cy="16.2" r="1.15" fill="currentColor"/><circle cx="18.5" cy="16.2" r="1.15" fill="currentColor"/></svg>Méditation et concentration<small>Spécialiste · 3 pts</small></dt><dd>+300</dd></div>
+        <div class="stat"><dt><svg class="wicon" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.7" cy="4.4" r="2.3" fill="currentColor"/><path d="M8.2 9 5.6 14.2" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.6 14.6l2.8 2.8-.8 4M5.2 15l-3 6.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.6 9l5.2 3.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><g transform="matrix(-1 0 0 1 24 0)"><circle cx="8.7" cy="4.4" r="2.3" fill="currentColor"/><path d="M8.2 9 5.6 14.2" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.6 14.6l2.8 2.8-.8 4M5.2 15l-3 6.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.6 9l5.2 3.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></g></svg>Bökh et lutte<small>Spécialiste · 3 pts</small></dt><dd>+300</dd></div>
+        <div class="stat"><dt><svg class="wicon" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.8 12C4.4 7.4 8 5.2 12 5.2s7.6 2.2 10.2 6.8c-2.6 4.6-6.2 6.8-10.2 6.8S4.4 16.6 1.8 12Z" fill="currentColor"/><circle cx="12" cy="12" r="3.9" style="fill:var(--stone-2,#261a17)"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/></svg>Recherche des détails (méticuleux dans l'analyse)<small>Amateur · 2 pts</small></dt><dd>+200</dd></div>
+        <div class="stat"><dt><svg class="wicon" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.2C9.4 4.4 6 4 2.6 4.6v13.6c3.4-.6 6.8-.2 9.4 1.6Z" fill="currentColor"/><path d="M12 6.2c2.6-1.8 6-2.2 9.4-1.6v13.6c-3.4-.6-6.8-.2-9.4 1.6Z" fill="currentColor"/><path d="M12 6.2v13.6" style="stroke:var(--stone-2,#261a17)" stroke-width="1"/><path d="M5 8.4c1.6-.2 3.1 0 4.6.6M5 11.4c1.6-.2 3.1 0 4.6.6M14.4 9c1.5-.6 3-.8 4.6-.6M14.4 12c1.5-.6 3-.8 4.6-.6" fill="none" style="stroke:var(--stone-2,#261a17)" stroke-width=".8" stroke-linecap="round"/></svg>Connaissances historiques et culturelles<small>Amateur · 2 pts</small></dt><dd>+200</dd></div>
+      </dl>
     </div>
 
     <div class="sheet-block">
       <h3>Maîtrises d'arme</h3>
-      <ul class="people"><li class="todo">À compléter</li></ul>
+      <dl class="stats rows">
+        <div class="stat"><dt><svg class="wicon" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 9.6a2.1 2.1 0 0 1 2.1-2.1h8.2a2.7 2.7 0 0 1 2.7 2.7v4.6a5 5 0 0 1-5 5H10.6a4.1 4.1 0 0 1-4.1-4.1Z" fill="currentColor"/><path d="M10.3 7.8v3.6M13.2 7.8v3.6M16.1 7.8v3.6M6.8 13.2h5.6" fill="none" style="stroke:var(--stone-2,#261a17)" stroke-width="1" stroke-linecap="round"/><path d="M9.6 19.6h5.6v2.6H9.6Z" fill="currentColor"/></svg>Poings et jambes<small>Spécialiste · 3 pts</small></dt><dd>+300</dd></div>
+        <div class="stat"><dt><svg class="wicon" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><rect x="9.6" y="2.2" width="3.2" height="19.6" rx="1.4" fill="currentColor"/><path d="M12.6 7.4h4.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="15.6" y="7.4" width="2.4" height="5.2" rx="1.1" fill="currentColor"/></svg>Tonfas ou poings armés<small>Apprenti · 1 pt</small></dt><dd>+100</dd></div>
+      </dl>
     </div>
 
     <div class="sheet-block">
       <h3>Résistances</h3>
-      <ul class="people"><li class="todo">À compléter</li></ul>
+      <dl class="stats rows">
+        <div class="stat"><dt>Mental<small class="niv">(+)</small></dt><dd>+100</dd></div>
+      </dl>
     </div>
 
     <div class="sheet-block">
       <h3>Inventaire</h3>
-      <ul class="people"><li class="todo">À compléter</li></ul>
+      <dl class="stats rows">
+        <div class="stat"><dt>Gourde</dt><dd>× 1</dd></div>
+        <div class="stat"><dt>Kit de premiers soins</dt><dd>× 1</dd></div>
+      </dl>
     </div>
 
     <div class="mods">
       <div class="sheet-block">
         <h3 class="plus">Bonus de combat</h3>
-        <ul class="people"><li class="todo">À compléter</li></ul>
+        <ul class="tagged">
+          <li><span class="tag plus-tag">+2</span><span>Entraînement régulier (agilité)</span></li>
+          <li><span class="tag plus-tag"></span><span>15 ans d'expérience <span class="todo">(suite à compléter)</span></span></li>
+        </ul>
       </div>
       <div class="sheet-block">
         <h3 class="minus">Malus</h3>
-        <ul class="people"><li class="todo">À compléter</li></ul>
+        <ul class="tagged">
+          <li><span class="tag minus-tag">−300</span><span><svg class="wicon" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21 13 11" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.6 12.2l1.2 1.2" fill="none" style="stroke:var(--stone-2,#261a17)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 1.5999999999999996l1.5120000000000002 3.888 3.888 1.5120000000000002-3.888 1.5120000000000002-1.5120000000000002 3.888-1.5120000000000002-3.888-3.888-1.5120000000000002 3.888-1.5120000000000002Z" fill="currentColor"/><path d="M7.6 2.5999999999999996l0.8400000000000001 2.16 2.16 0.8400000000000001-2.16 0.8400000000000001-0.8400000000000001 2.16-0.8400000000000001-2.16-2.16-0.8400000000000001 2.16-0.8400000000000001Z" fill="currentColor"/><path d="M19.4 14.2l0.8400000000000001 2.16 2.16 0.8400000000000001-2.16 0.8400000000000001-0.8400000000000001 2.16-0.8400000000000001-2.16-2.16-0.8400000000000001 2.16-0.8400000000000001Z" fill="currentColor"/></svg><b class="mod-name">Fatigue rapide en cas d'usage d'éther.</b> </span></li>
+          <li><span class="tag minus-tag">−300</span><span><svg class="wicon" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-12 8.4 9)"><path transform="translate(8.6 8.8) scale(0.86)" d="M0 8.2-7.6.7C-9.7-1.5-9.3-5-6.7-6.4-4.4-7.7-1.7-6.9 0-4.7 1.7-6.9 4.4-7.7 6.7-6.4 9.3-5 9.7-1.5 7.6.7Z" fill="currentColor"/></g><g transform="rotate(12 16 15.6)"><path transform="translate(15.8 15.6) scale(0.72)" d="M0 8.2-7.6.7C-9.7-1.5-9.3-5-6.7-6.4-4.4-7.7-1.7-6.9 0-4.7 1.7-6.9 4.4-7.7 6.7-6.4 9.3-5 9.7-1.5 7.6.7Z" fill="currentColor" style="stroke:var(--stone-2,#261a17)" stroke-width="1.6"/></g></svg><b class="mod-name">Sensible aux charmes féminins.</b> </span></li>
+          <li><span class="tag minus-tag">−300</span><span><svg class="wicon" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.4 12.6C1 10.2 1.4 6.3 4.3 4.7 6.9 3.3 10 4.2 12 6.6c2-2.4 5.1-3.3 7.7-1.9 2.9 1.6 3.3 5.5.9 7.9Z"/></svg><b class="mod-name">Ushuaïa et Siam.</b> </span></li>
+        </ul>
       </div>
     </div>
     </div>
