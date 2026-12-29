@@ -216,6 +216,7 @@ const REGLE = (() => {
 const STATS = ['Constitution', 'Force', 'Dextérité', 'Agilité', 'Intelligence', 'Magie', 'Charisme'];
 const VITALS = { pv: 'PV', destin: 'Points de destin', equip: 'Équipement' };
 const NOM = ['n', 'Nom', ''], D = (l, p) => ['d', l, p];
+// opt : rubrique absente de certaines fiches (« Titres » : personnages d'Iloh Khurdan seulement) ; long : description sur plusieurs lignes.
 // kind : forme de la liste dans la page ; ic : famille d'icônes montrée en premier ; ic0 : icône d'une nouvelle ligne.
 const LISTS = {
   passions: { t: 'Passions et engagements', add: 'une passion', ic: 'Savoir-faire', cols: [['n', 'Passion', 'Ex. : Travail du bois'], D('Précision', 'Facultatif')] },
@@ -229,6 +230,7 @@ const LISTS = {
   pro: { t: 'Professionnelles', add: 'une relation', ic: 'Liens', cols: [NOM, D('Lien', 'Ex. : Collègue')] },
   froid: { t: 'En froid', add: 'une personne en froid', ic: 'Liens', cols: [NOM, D('Raison', 'Ex. : Dispute au marché')] },
   compagnons: { t: 'Compagnons', add: 'un compagnon', ic: 'Compagnons', ic0: 'patte', cols: [NOM, D('Espèce', 'Ex. : Aigle royal')] },
+  titres: { t: 'Titres', h3: '<h3 class="sr">Titres</h3>', add: 'un titre', ic: 'Qualités', opt: true, long: true, cols: [['n', 'Titre', 'Ex. : Maître de chasse'], D('Description', 'Comment ce titre a été acquis…')] },
   comp: { t: 'Compétences', add: 'une compétence', kind: 'stat', ic: 'Savoir-faire', cols: [['n', 'Compétence', 'Ex. : Pistage'], ['d', 'Niveau et bonus', '', 'niv']] },
   armes: { t: "Maîtrises d'arme", add: 'une arme', kind: 'stat', ic: 'Armes', ic0: 'autre', cols: [['n', 'Arme', 'Ex. : Arc'], ['d', 'Niveau et bonus', '', 'niv']] },
   resist: { t: 'Résistances', add: 'une résistance', kind: 'stat', cols: [['n', 'Résistance', 'Ex. : Physique', 'sug'], ['d', 'Niveau et bonus', '', 'niv']] },
@@ -269,7 +271,7 @@ const KEYS = Object.keys(NOMS);
 const rowOf = (L, e, raw) => { const st = e.querySelector('strong, dt'), svg = e.querySelector('svg'), o = {};
   if (L.kind === 'rumeur') o.d = text(e);
   else if (L.kind === 'tag') { o.v = text(e.querySelector('.tag')); if (L.cols.some(x => x[0] === 'n')) o.n = text(e.querySelector('.mod-name')).replace(/\.$/, ''); o.d = L.cols.some(x => x[0] === 'n') ? sansPetit(e) : sansPetit(e, '.tag'); if (L.ic) o.ic = svg ? SIGS[sig(svg)] || 'autrement' : ''; }
-  else { o.n = sansPetit(st || e); const d = text(e.querySelector('small')), v = text(e.querySelector('dd')); if (L.cols.some(x => x[0] === 'd')) o.d = d; if (L.kind === 'stat' || L.cols.some(x => x[0] === 'v')) o.v = L.kind === 'inv' ? (v || d).replace(/^[×x]\s*/i, '') : v;
+  else { o.n = sansPetit(st || e); const d = text(e.querySelector('small'), L.long ? '\n' : ' '), v = text(e.querySelector('dd')); if (L.cols.some(x => x[0] === 'd')) o.d = d; if (L.kind === 'stat' || L.cols.some(x => x[0] === 'v')) o.v = L.kind === 'inv' ? (v || d).replace(/^[×x]\s*/i, '') : v;
     if (L.ic) o.ic = e.querySelector('.heart') ? 'coeur' : e.querySelector('.die') ? 'de' : svg ? SIGS[sig(svg)] || 'autrement' : ''; }
   o._raw = raw; o._o = JSON.stringify(pub(o)); return o; };
 const pub = r => Object.fromEntries(Object.keys(r).filter(k => k[0] !== '_').sort().map(k => [k, r[k]]));   // sans les repères internes
@@ -290,7 +292,7 @@ const read = (c, k) => { const s = span(c, k); if (!s) return undefined; const r
   if (k === 'stats') return STATS.map(l => { const d = $$('.stat', F).find(x => text(x.querySelector('dt')) === l)?.querySelector('dd'); return { v: d ? sansPetit(d) : '', p: text(d?.querySelector('small')) }; });
   if (k === 'gallery') return $$('img', F).map(i => { const u = i.getAttribute('src'); return { u, alt: i.getAttribute('alt') || '', prive: i.closest('a')?.dataset.iloh === 'non' || NO_ILOH.includes(u) }; });
 };
-const readAll = c => { const o = {}; for (const k of KEYS) { const v = read(c, k); if (v === undefined) throw new Error('structure'); o[k] = v; } return o; };
+const readAll = c => { const o = {}; for (const k of KEYS) { const v = read(c, k); if (v === undefined) { if (LISTS[k]?.opt) continue; throw new Error('structure'); } o[k] = v; } return o; };
 
 const moins = v => str(v).trim().replace(/^-\s*/, '−');
 const iconHtml = (r, cls) => { const k = r.ic; if (!k) return '';
@@ -307,7 +309,7 @@ const rowHtml = (k, r) => { const L = LISTS[k]; if (r._raw && r._o === JSON.stri
   if (L.kind === 'tag') { const n = str(r.n).trim().replace(/\.$/, ''); return `<li><span class="tag ${k === 'bonus' ? 'plus' : 'minus'}-tag">${k === 'malus' ? REGLE.texte(REGLE.valeur(k, r)) : esc(moins(r.v))}</span><span>${i}${n ? `<b class="mod-name">${esc(n)}.</b> ` : ''}${d}</span></li>`; }
   if (L.kind === 'inv') return `<div class="stat"><dt>${esc(str(r.n).trim())}</dt><dd>× ${esc(str(r.v).trim().replace(/^[×x]\s*/i, '') || '1')}</dd></div>`;
   if (L.kind === 'stat') return `<div class="stat"><dt>${i}${esc(str(r.n).trim())}${d ? `<small${k === 'resist' ? ' class="niv"' : ''}>${d}</small>` : ''}</dt><dd>${REGLE.texte(REGLE.valeur(k, r)) || '—'}</dd></div>`;
-  return `<li><strong>${i ? i + ' ' : ''}${nomHtml(r)}</strong>${d ? `<small>${d}</small>` : ''}</li>`; };
+  return `<li><strong>${i ? i + ' ' : ''}${nomHtml(r)}</strong>${d ? `<small>${L.long ? d.replace(/\s*\n\s*/g, '<br>') : d}</small>` : ''}</li>`; };
 const paras = v => str(v).trim().split(/\n\s*\n/).filter(x => x.trim()).map(p => `<p>${esc(p.trim()).replace(/\s*\n\s*/g, '<br>')}</p>`).join('\n    ');
 const lune = m => `${Math.ceil(m / 2)}<sup>${m < 3 ? 're' : 'e'}</sup> lune ${m % 2 ? 'astrale' : 'ombrale'}`;
 const url = v => { try { const u = new URL(str(v).trim()); return /^https?:$/.test(u.protocol) ? u : null; } catch { return null; } };
@@ -338,7 +340,7 @@ const write = (c, k, v, nom) => { const s = span(c, k); if (!s) throw new Error(
   else out = make[k]();
   return c.slice(0, s[0]) + out + c.slice(s[1]); };
 // Ce que l'on compare pour savoir si une rubrique a changé.
-const plain = (k, v) => LISTS[k] ? v.filter(r => plein(LISTS[k], r)).map(pub) : v;
+const plain = (k, v) => LISTS[k] && v ? v.filter(r => plein(LISTS[k], r)).map(pub) : v;
 const apply = (src, id, changes) => { const [a, b] = ficheSpan(src, id); let c = src.slice(a, b); const nom = text(frag(/<h1>([\s\S]*?)(?:<span|<\/h1>)/.exec(c)[1]));
   for (const [k, v] of Object.entries(changes)) c = write(c, k, v, nom);
   return src.slice(0, a) + c + src.slice(b); };
@@ -411,7 +413,7 @@ const outils = (k, i) => `<span class="ed-outils"><button type="button" data-ed-
 const titre = k => k === 'bonus' ? text($('h3.plus', ficheEl(id))) || LISTS[k].t : LISTS[k].t;
 const liste = k => { const L = LISTS[k]; return `<fieldset class="ed-liste" data-ed-liste="${k}"><legend>${titre(k)}</legend>${F[k].map((r, i) => `<div class="ed-ligne">
   ${L.ic ? `<button type="button" class="ed-ic" data-ed-ic="${k}" data-ed-i="${i}" aria-label="Choisir l'icône">${iconHtml(r, icCls(L)) || '<span aria-hidden="true">+</span>'}</button>` : ''}
-  <div class="ed-cols">${L.cols.map(([c, l, ph, how]) => `<label class="ed-f${c === 'v' ? ' court' : ''}"><span>${l}</span>${how === 'niv' ? `<select data-ed-l="${k}" data-ed-i="${i}" data-ed-c="${c}">${REGLE.choix(k, r).map(([v, t]) => `<option value="${esc(v)}"${v === REGLE.niveau(k, r) ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>` : c === 'd' && (L.kind === 'tag' || L.kind === 'rumeur') ? `<textarea rows="2" data-ed-l="${k}" data-ed-i="${i}" data-ed-c="${c}" placeholder="${esc(ph)}">${esc(r[c])}</textarea>` : `<input type="text" data-ed-l="${k}" data-ed-i="${i}" data-ed-c="${c}" ${how === 'sug' ? 'list="ed-resist" autocomplete="off" ' : ''}value="${esc(r[c])}" placeholder="${esc(ph)}">`}</label>`).join('')}</div>${outils(k, i)}</div>`).join('')}
+  <div class="ed-cols">${L.cols.map(([c, l, ph, how]) => `<label class="ed-f${c === 'v' ? ' court' : ''}"><span>${l}</span>${how === 'niv' ? `<select data-ed-l="${k}" data-ed-i="${i}" data-ed-c="${c}">${REGLE.choix(k, r).map(([v, t]) => `<option value="${esc(v)}"${v === REGLE.niveau(k, r) ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>` : c === 'd' && (L.long || L.kind === 'tag' || L.kind === 'rumeur') ? `<textarea rows="2" data-ed-l="${k}" data-ed-i="${i}" data-ed-c="${c}" placeholder="${esc(ph)}">${esc(r[c])}</textarea>` : `<input type="text" data-ed-l="${k}" data-ed-i="${i}" data-ed-c="${c}" ${how === 'sug' ? 'list="ed-resist" autocomplete="off" ' : ''}value="${esc(r[c])}" placeholder="${esc(ph)}">`}</label>`).join('')}</div>${outils(k, i)}</div>`).join('')}
   <button type="button" class="ed-plus" data-ed-plus="${k}">+ Ajouter ${L.add}</button></fieldset>`; };
 const image = (u, alt = '') => `<img src="${esc(pics[u] || recentes[u] || u)}" alt="${esc(alt)}">`;
 const part = (k, t, html) => `<details class="sheet" data-ed-pli="${k}"${open.has(k) ? ' open' : ''}><summary><span class="summary-title">${t}</span></summary><div class="sheet-body">${html}</div></details>`;
@@ -429,6 +431,7 @@ const dessiner = () => { const n = F.naissance;
   ${part('app', 'Apparence et caractère', zone('apparence', 'Apparence', 7) + zone('caractere', 'Caractère', 7) + '<p class="ed-note">Laisse une ligne vide pour commencer un nouveau paragraphe.</p>')}
   ${part('act', 'Activités', ['passions', 'lieux', 'rumeurs'].map(liste).join(''))}${part('gout', 'Goûts', ['aime', 'aimepas'].map(liste).join(''))}
   ${part('rel', 'Relations', '<p class="ed-note">Pour une personne décédée, termine son nom par †.</p>' + ['amours', 'famille', 'amities', 'pro', 'froid', 'compagnons'].map(liste).join(''))}
+  ${F.titres ? part('titres', 'Titres', liste('titres')) : ''}
   ${part('jeu', 'Fiche de jeu', `<div class="ed-trio">${Object.entries(VITALS).map(([k, l]) => sous('vitals', k, l, F.vitals[k])).join('')}</div><fieldset class="ed-liste"><legend>Aptitudes</legend><p class="ed-note">Écris les points : 1 point donne +50 sur le dé, le bonus se calcule tout seul.</p>${STATS.map((l, i) => `<label class="ed-stat"><span>${l}</span><input type="text" data-ed-l="stats" data-ed-i="${i}" data-ed-c="p" value="${esc(REGLE.points(F.stats[i]))}" placeholder="2 pts" aria-label="${l} : points" autocomplete="off"><output>${REGLE.texte(REGLE.aptitude(F.stats[i])) || '—'}</output></label>`).join('')}</fieldset>${['comp', 'armes', 'resist', 'inv', 'bonus', 'malus'].map(liste).join('')}<datalist id="ed-resist">${REGLE.resistances.map(x => `<option value="${x}">`).join('')}</datalist>`)}
   ${part('gal', 'Galerie', galerie())}
   <p class="ed-note"><button type="button" class="ed-lien" data-ed-oublier>Retirer la clé de cet appareil</button></p>
